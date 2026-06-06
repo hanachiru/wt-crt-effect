@@ -32,10 +32,12 @@ SamplerState samplerState  : register(s0);
 // ----------------------------------------------------------------------------
 //  Tunable parameters — edit these to taste
 // ----------------------------------------------------------------------------
-static const float  FISHEYE_STRENGTH  = 0.10;   // Fisheye bulge. 0 = flat, ~0.5 = strong sphere
-static const float  ZOOM              = 0.97;   // Shrink to compensate for edge clipping (0.85-1.0)
+static const float  FISHEYE_STRENGTH  = 0.06;   // Fisheye bulge. 0 = flat, ~0.5 = strong sphere
+static const float  ZOOM              = 1.00;   // Shrink to compensate for edge clipping (0.85-1.0). Higher = narrower bezel
 static const float  SCANLINE_STRENGTH = 0.80;   // Scanline intensity 0..1 (higher = more pronounced)
 static const float  SCANLINE_DENSITY  = 1.0;    // Scanline density (smaller = thicker, more visible)
+static const float  SCANLINE_DRIFT    = 0.02;   // Time-varying scanline frequency; makes the moire rings drift/breathe. 0 = static
+static const float  SCANLINE_DRIFT_SPEED = 0.04;// Speed of the breathing wobble. Lower = slower
 static const float  SATURATION        = 1.65;   // Saturation. 1 = unchanged, >1 = more vivid
 static const float  MASK_STRENGTH     = 0.28;   // Aperture-grille (RGB stripe) strength 0..1
 static const float  CHROMA_OFFSET     = 0.0018; // Chromatic aberration (RGB shift)
@@ -47,6 +49,7 @@ static const float  FLICKER_AMOUNT    = 0.03;   // Brightness flicker
 static const float  GRAIN_AMOUNT      = 0.06;   // Film noise amount
 static const float  BLOOM_AMOUNT      = 0.45;   // Phosphor glow (bleed)
 static const float  BRIGHTNESS        = 1.32;   // Overall brightness compensation (offsets the losses above)
+static const float  SCREEN_GRAY       = 0.05;   // Screen black level. 0 = pure black background, higher = grayer
 
 static const float  PI = 3.14159265;
 
@@ -121,9 +124,18 @@ float4 main(float4 pos : SV_POSITION, float2 tex : TEXCOORD) : SV_TARGET
     // 5. Boost saturation (lift it before scanlines/mask dull the colors)
     color = applySaturation(color, SATURATION);
 
+    // 5b. Lift the black level so the screen background is gray, not pure
+    //     black (0 -> SCREEN_GRAY, 1 -> 1). Done before scanlines/mask so the
+    //     gray background still picks up their texture.
+    color = SCREEN_GRAY + color * (1.0 - SCREEN_GRAY);
+
     // 6. Scanlines (horizontal light/dark bands) — pow tightens the dark
-    //    bands so the lines stand out more
-    float scan = sin(uv.y * Resolution.y * SCANLINE_DENSITY * PI) * 0.5 + 0.5;
+    //    bands so the lines stand out more. SCANLINE_DRIFT wobbles the
+    //    frequency back and forth (sin), so the concentric moire rings (from
+    //    the curved uv beating against the pixel grid) slowly drift and
+    //    breathe over time.
+    float density = SCANLINE_DENSITY * (1.0 + SCANLINE_DRIFT * sin(Time * SCANLINE_DRIFT_SPEED));
+    float scan = sin(uv.y * Resolution.y * density * PI) * 0.5 + 0.5;
     scan = pow(scan, 2.2);
     color *= lerp(1.0, scan, SCANLINE_STRENGTH);
 

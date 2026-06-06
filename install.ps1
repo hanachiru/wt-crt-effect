@@ -3,8 +3,9 @@
     Set or remove the CRT shader in Windows Terminal's settings.json.
 
 .DESCRIPTION
-    Sets "experimental.pixelShaderPath" on the default profile (defaultProfile).
-    Backs up settings.json to *.bak before making changes.
+    Sets "experimental.pixelShaderPath" in profiles.defaults so the shader
+    applies to ALL profiles (Windows PowerShell, Command Prompt,
+    PowerShell/pwsh, WSL, etc.). Backs up settings.json to *.bak first.
 
 .PARAMETER Uninstall
     When specified, removes the shader setting and reverts.
@@ -71,33 +72,40 @@ $backup = "$SettingsPath.bak"
 Copy-Item -LiteralPath $SettingsPath -Destination $backup -Force
 Write-Host "Created a backup: $backup"
 
-# --- Determine the target profile (defaultProfile) --------------------------
-$defaultGuid = $settings.defaultProfile
-$target = $null
-foreach ($p in $settings.profiles.list) {
-    if ($p.guid -eq $defaultGuid) { $target = $p; break }
+# --- Target profiles.defaults (applies to ALL profiles) ---------------------
+if (-not $settings.profiles) {
+    Write-Error "Unexpected settings.json: no 'profiles' section found."
+    return
 }
-if (-not $target) {
-    # Fall back to the first profile if not found
-    $target = $settings.profiles.list[0]
+
+# Ensure profiles.defaults exists (create an empty object if missing)
+$defaults = $settings.profiles.defaults
+if (-not $defaults) {
+    $defaults = [PSCustomObject]@{}
+    if ($settings.profiles.PSObject.Properties.Name -contains 'defaults') {
+        $settings.profiles.defaults = $defaults
+    } else {
+        $settings.profiles | Add-Member -NotePropertyName 'defaults' -NotePropertyValue $defaults
+    }
 }
 
 $propName = 'experimental.pixelShaderPath'
 
 if ($Uninstall) {
-    if ($target.PSObject.Properties.Name -contains $propName) {
-        $target.PSObject.Properties.Remove($propName)
-        Write-Host "Removed the shader setting from profile '$($target.name)'."
+    if ($defaults.PSObject.Properties.Name -contains $propName) {
+        $defaults.PSObject.Properties.Remove($propName)
+        Write-Host "Removed the shader setting from profiles.defaults (all profiles)."
     } else {
-        Write-Host "Profile '$($target.name)' had no shader setting."
+        Write-Host "profiles.defaults had no shader setting."
     }
+    Write-Host "Note: any per-profile shader settings are left untouched."
 } else {
-    if ($target.PSObject.Properties.Name -contains $propName) {
-        $target.$propName = $shaderPath
+    if ($defaults.PSObject.Properties.Name -contains $propName) {
+        $defaults.$propName = $shaderPath
     } else {
-        $target | Add-Member -NotePropertyName $propName -NotePropertyValue $shaderPath
+        $defaults | Add-Member -NotePropertyName $propName -NotePropertyValue $shaderPath
     }
-    Write-Host "Set $shaderFile on profile '$($target.name)'."
+    Write-Host "Set $shaderFile in profiles.defaults (applies to all profiles)."
     Write-Host "  -> $shaderPath"
 }
 

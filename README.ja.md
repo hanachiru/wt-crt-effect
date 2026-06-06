@@ -32,20 +32,22 @@ PowerShell で次を実行すると、`settings.json` の既定プロファイ�
 ### 方法 B: 手動
 
 1. Windows Terminal を開き、`Ctrl+,` で設定 → 左下の **「JSON ファイルを開く」**。
-2. 適用したいプロファイルに次を追記します（パスは自分の環境に合わせる、`\` は `\\` とエスケープ）。
+2. `profiles.defaults` に `experimental.pixelShaderPath` を追記すると、
+   **すべてのプロファイル**（Windows PowerShell・コマンドプロンプト・PowerShell(pwsh)・WSL など）に
+   一括で適用されます（パスは自分の環境に合わせる、`\` は `\\` とエスケープ）。
 
    ```jsonc
    {
        "profiles": {
-           "list": [
-               {
-                   "name": "PowerShell",
-                   "experimental.pixelShaderPath": "C:\\path\\to\\wt-crt-effect\\shaders\\crt.hlsl"
-               }
-           ]
+           "defaults": {
+               "experimental.pixelShaderPath": "C:\\path\\to\\wt-crt-effect\\shaders\\crt.hlsl"
+           }
        }
    }
    ```
+
+   特定のプロファイルだけに適用したい場合は、同じ行を `profiles.list` 内の
+   そのプロファイルに書いてください（個別設定は `defaults` より優先されます）。
 
 3. 保存すると即座に反映されます。
 
@@ -58,10 +60,12 @@ PowerShell で次を実行すると、`settings.json` の既定プロファイ�
 
 | パラメータ | 説明 | 既定値 |
 | --- | --- | --- |
-| `FISHEYE_STRENGTH` | 魚眼の膨らみ。`0`=平ら、`0.5` 前後で強い球面 | `0.10` |
-| `ZOOM` | 端の見切れを補正する縮小（`0.85`〜`1.0`） | `0.97` |
+| `FISHEYE_STRENGTH` | 魚眼の膨らみ。`0`=平ら、`0.5` 前後で強い球面 | `0.06` |
+| `ZOOM` | 端の見切れを補正する縮小（`0.85`〜`1.0`）。大きいほどフチが狭い | `1.00` |
 | `SCANLINE_STRENGTH` | 走査線の濃さ（大きいほどはっきり） | `0.80` |
 | `SCANLINE_DENSITY` | 走査線の密度（小さいほど線が太く目立つ） | `1.0` |
+| `SCANLINE_DRIFT` | 走査線の周波数を時間で揺らし、モアレのリングを動かす（breathing）。`0`=静止 | `0.02` |
+| `SCANLINE_DRIFT_SPEED` | 揺らぎ（往復）の速さ。小さいほどゆっくり | `0.04` |
 | `SATURATION` | 彩度。`1`=元のまま、`>1` で鮮やか | `1.65` |
 | `MASK_STRENGTH` | RGB 縦縞マスクの強さ (0..1) | `0.28` |
 | `BLUR_AMOUNT` | 文字のソフトフォーカス。`0`=くっきり、`1`=完全にぼかす | `0.50` |
@@ -73,6 +77,7 @@ PowerShell で次を実行すると、`settings.json` の既定プロファイ�
 | `GRAIN_AMOUNT` | フィルムノイズ量 | `0.06` |
 | `BLOOM_AMOUNT` | 蛍光体グロー（にじみ） | `0.45` |
 | `BRIGHTNESS` | 全体の明るさ補正 | `1.32` |
+| `SCREEN_GRAY` | 画面の黒レベル。`0`=背景が真っ黒、大きいほどグレー | `0.05` |
 
 魚眼を弱めたいときは `FISHEYE_STRENGTH` を下げ（例: `0.15`）、平らにしたいときは `0` にします。
 
