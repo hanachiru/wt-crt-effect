@@ -32,20 +32,22 @@ on the default profile in your `settings.json` (a backup is created beforehand).
 ### Option B: Manual
 
 1. Open Windows Terminal, press `Ctrl+,` for Settings → **"Open JSON file"** at the bottom left.
-2. Add the following to the profile you want (adjust the path to your environment; escape `\` as `\\`).
+2. Add `experimental.pixelShaderPath` under `profiles.defaults` to apply it to
+   **all profiles** at once — Windows PowerShell, Command Prompt,
+   PowerShell (pwsh), WSL, etc. (adjust the path to your environment; escape `\` as `\\`).
 
    ```jsonc
    {
        "profiles": {
-           "list": [
-               {
-                   "name": "PowerShell",
-                   "experimental.pixelShaderPath": "C:\\path\\to\\wt-crt-effect\\shaders\\crt.hlsl"
-               }
-           ]
+           "defaults": {
+               "experimental.pixelShaderPath": "C:\\path\\to\\wt-crt-effect\\shaders\\crt.hlsl"
+           }
        }
    }
    ```
+
+   To apply it to a single profile only, put the same line inside that profile
+   in `profiles.list` instead. A per-profile setting overrides `defaults`.
 
 3. It takes effect immediately upon saving.
 
@@ -58,10 +60,12 @@ You can change the effect by editing the tunable parameters at the top of
 
 | Parameter | Description | Default |
 | --- | --- | --- |
-| `FISHEYE_STRENGTH` | Fisheye bulge. `0` = flat, around `0.5` = strong sphere | `0.10` |
-| `ZOOM` | Shrink to compensate for edge clipping (`0.85`–`1.0`) | `0.97` |
+| `FISHEYE_STRENGTH` | Fisheye bulge. `0` = flat, around `0.5` = strong sphere | `0.06` |
+| `ZOOM` | Shrink to compensate for edge clipping (`0.85`–`1.0`). Higher = narrower bezel | `1.00` |
 | `SCANLINE_STRENGTH` | Scanline intensity (higher = more pronounced) | `0.80` |
 | `SCANLINE_DENSITY` | Scanline density (smaller = thicker, more visible lines) | `1.0` |
+| `SCANLINE_DRIFT` | Time-varying scanline frequency; makes the moiré rings drift/breathe. `0` = static | `0.02` |
+| `SCANLINE_DRIFT_SPEED` | Speed of the breathing wobble. Lower = slower | `0.04` |
 | `SATURATION` | Saturation. `1` = unchanged, `>1` = more vivid | `1.65` |
 | `MASK_STRENGTH` | Strength of the RGB vertical-stripe mask (0..1) | `0.28` |
 | `BLUR_AMOUNT` | Soft focus on the text. `0` = sharp, `1` = fully blurred | `0.50` |
@@ -73,6 +77,7 @@ You can change the effect by editing the tunable parameters at the top of
 | `GRAIN_AMOUNT` | Film noise amount | `0.06` |
 | `BLOOM_AMOUNT` | Phosphor glow (bleed) | `0.45` |
 | `BRIGHTNESS` | Overall brightness compensation | `1.32` |
+| `SCREEN_GRAY` | Screen black level. `0` = pure black background, higher = grayer | `0.05` |
 
 To weaken the fisheye, lower `FISHEYE_STRENGTH` (e.g. `0.15`); set it to `0` to make the screen flat.
 

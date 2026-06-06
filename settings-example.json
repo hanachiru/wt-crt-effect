@@ -1,14 +1,12 @@
 {
     // Example of what to add to your Windows Terminal settings.json.
-    // Just add "experimental.pixelShaderPath" inside the profile you want.
-    // Escape "\" as "\\" in the path.
+    // Putting "experimental.pixelShaderPath" under profiles.defaults applies it
+    // to ALL profiles (Windows PowerShell, Command Prompt, pwsh, WSL, etc.).
+    // To target a single profile only, put the same line inside that profile
+    // in profiles.list instead. Escape "\" as "\\" in the path.
     "profiles": {
-        "list": [
-            {
-                "name": "PowerShell",
-                "commandline": "pwsh.exe",
-                "experimental.pixelShaderPath": "C:\\path\\to\\wt-crt-effect\\shaders\\crt.hlsl"
-            }
-        ]
+        "defaults": {
+            "experimental.pixelShaderPath": "C:\\path\\to\\wt-crt-effect\\shaders\\crt.hlsl"
+        }
     }
 }
