@@ -1,0 +1,9 @@
+# Windows Terminal settings backups created by install.ps1
+*.bak
+
+# OS / editor cruft
+Thumbs.db
+desktop.ini
+.DS_Store
+.vs/
+*.user
