@@ -95,6 +95,8 @@ oh-my-posh init pwsh --config 'pure' | Invoke-Expression
 > If oh-my-posh is not installed, you can get it via `winget install JanDeDobbeleer.OhMyPosh` or similar.
 > See the [oh-my-posh documentation](https://ohmyposh.dev/docs/) for details.
 
+![demo2](docs/demo2.png)
+
 ## License
 
 [MIT](LICENSE)
